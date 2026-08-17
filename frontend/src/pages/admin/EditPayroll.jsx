@@ -1,294 +1,519 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import React, {
+    useCallback,
+    useEffect,
+    useState
+} from "react";
+
+import {
+    useNavigate,
+    useParams
+} from "react-router-dom";
+
 import API from "../../services/api";
 import Navbar from "../../components/Navbar";
 import AdminSidebar from "../../components/AdminSidebar";
 
 
 function EditPayroll() {
+
     console.log("EditPayroll Loaded");
 
+
     const { id } = useParams();
+
     const navigate = useNavigate();
 
+
+    // =====================================================
+    // PAYROLL
+    // =====================================================
+
     const [payroll, setPayroll] = useState({
+
         month: "",
         year: "",
         basicSalary: "",
         allowances: "",
         deductions: "",
         netSalary: ""
+
     });
 
-    useEffect(() => {
-        loadPayroll();
-    }, []);
 
-    const loadPayroll = async () => {
+    // =====================================================
+    // LOAD PAYROLL
+    // =====================================================
+
+    const loadPayroll = useCallback(async () => {
+
         try {
 
-            const res = await API.get(`/admin/payroll/${id}`);
+            const res =
+                await API.get(
+                    `/admin/payroll/${id}`
+                );
+
 
             setPayroll({
-                month: res.data.month,
-                year: res.data.year,
-                basicSalary: res.data.basicSalary,
-                allowances: res.data.allowances,
-                deductions: res.data.deductions,
-                netSalary: res.data.netSalary
+
+                month:
+                    res.data.month,
+
+                year:
+                    res.data.year,
+
+                basicSalary:
+                    res.data.basicSalary,
+
+                allowances:
+                    res.data.allowances,
+
+                deductions:
+                    res.data.deductions,
+
+                netSalary:
+                    res.data.netSalary
+
             });
 
+
         } catch (error) {
+
             console.log(error);
-            alert("Failed to load payroll");
+
+            alert(
+                "Failed to load payroll"
+            );
+
         }
-    };
+
+    }, [id]);
+
+
+    // =====================================================
+    // LOAD PAYROLL WHEN PAGE OPENS
+    // =====================================================
+
+    useEffect(() => {
+
+        loadPayroll();
+
+    }, [loadPayroll]);
+
+
+    // =====================================================
+    // HANDLE INPUT CHANGE
+    // =====================================================
 
     const handleChange = (e) => {
 
-        const { name, value } = e.target;
+        const {
+            name,
+            value
+        } = e.target;
+
 
         const updated = {
+
             ...payroll,
+
             [name]: value
+
         };
 
+
+        // =================================================
+        // CALCULATE NET SALARY
+        // =================================================
+
         updated.netSalary =
-            (Number(updated.basicSalary) || 0) +
-            (Number(updated.allowances) || 0) -
+
+            (Number(updated.basicSalary) || 0)
+
+            +
+
+            (Number(updated.allowances) || 0)
+
+            -
+
             (Number(updated.deductions) || 0);
 
-        setPayroll(updated);
+
+        setPayroll(
+            updated
+        );
+
     };
+
+
+    // =====================================================
+    // UPDATE PAYROLL
+    // =====================================================
 
     const handleSubmit = async (e) => {
 
         e.preventDefault();
 
+
         try {
 
-            await API.put(`/admin/payroll/${id}`, payroll);
+            await API.put(
 
-            alert("Payroll Updated Successfully");
+                `/admin/payroll/${id}`,
 
-            navigate("/admin/payroll");
+                payroll
+
+            );
+
+
+            alert(
+                "Payroll Updated Successfully"
+            );
+
+
+            navigate(
+                "/admin/payroll"
+            );
+
 
         } catch (error) {
 
             console.log(error);
 
-            alert("Update Failed");
+            alert(
+                "Update Failed"
+            );
 
         }
 
     };
 
-   return (
-<>
-    <Navbar />
 
-    <div className="d-flex">
+    // =====================================================
+    // JSX
+    // =====================================================
 
-        <AdminSidebar />
+    return (
 
-        <div className="container-fluid p-4">
+        <>
 
-            
+            <Navbar />
 
-            {/* Breadcrumb */}
 
-            <nav aria-label="breadcrumb">
+            <div className="d-flex">
 
-                <ol className="breadcrumb">
 
-                    <li className="breadcrumb-item">
-                        Dashboard
-                    </li>
+                {/* =================================================
+                    ADMIN SIDEBAR
+                ================================================= */}
 
-                    <li className="breadcrumb-item">
-                        Payroll
-                    </li>
+                <AdminSidebar />
 
-                    <li className="breadcrumb-item active">
-                        Edit Payroll
-                    </li>
 
-                </ol>
+                {/* =================================================
+                    MAIN CONTENT
+                ================================================= */}
 
-            </nav>
+                <div className="container-fluid p-4">
 
-            <div className="row justify-content-center">
 
-                <div className="col-lg-8">
+                    {/* =================================================
+                        BREADCRUMB
+                    ================================================= */}
 
-                    <div className="card shadow-lg border-0">
+                    <nav aria-label="breadcrumb">
 
-                        <div
-                            className="card-header text-white"
-                            style={{
-                                background:
-                                    "linear-gradient(90deg,#ffc107,#fd7e14)"
-                            }}
-                        >
+                        <ol className="breadcrumb">
 
-                            <h3 className="mb-0">
+                            <li className="breadcrumb-item">
+                                Dashboard
+                            </li>
 
-                                💰 Edit Payroll
+                            <li className="breadcrumb-item">
+                                Payroll
+                            </li>
 
-                            </h3>
+                            <li className="breadcrumb-item active">
+                                Edit Payroll
+                            </li>
 
-                            <small>
-                                Update employee payroll details
-                            </small>
+                        </ol>
+
+                    </nav>
+
+
+                    {/* =================================================
+                        FORM
+                    ================================================= */}
+
+                    <div className="row justify-content-center">
+
+                        <div className="col-lg-8">
+
+
+                            <div className="card shadow-lg border-0">
+
+
+                                {/* =================================================
+                                    HEADER
+                                ================================================= */}
+
+                                <div
+                                    className="card-header text-white"
+                                    style={{
+                                        background:
+                                            "linear-gradient(90deg,#ffc107,#fd7e14)"
+                                    }}
+                                >
+
+                                    <h3 className="mb-0">
+                                        💰 Edit Payroll
+                                    </h3>
+
+                                    <small>
+                                        Update employee payroll details
+                                    </small>
+
+                                </div>
+
+
+                                {/* =================================================
+                                    CARD BODY
+                                ================================================= */}
+
+                                <div className="card-body p-4">
+
+
+                                    <form
+                                        onSubmit={
+                                            handleSubmit
+                                        }
+                                    >
+
+
+                                        <div className="row">
+
+
+                                            {/* =================================================
+                                                MONTH
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Month
+                                                </label>
+
+                                                <input
+                                                    type="text"
+                                                    className="form-control form-control-lg"
+                                                    name="month"
+                                                    placeholder="Enter Month"
+                                                    value={
+                                                        payroll.month
+                                                    }
+                                                    onChange={
+                                                        handleChange
+                                                    }
+                                                    required
+                                                />
+
+                                            </div>
+
+
+                                            {/* =================================================
+                                                YEAR
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Year
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    className="form-control form-control-lg"
+                                                    name="year"
+                                                    placeholder="Enter Year"
+                                                    value={
+                                                        payroll.year
+                                                    }
+                                                    onChange={
+                                                        handleChange
+                                                    }
+                                                    required
+                                                />
+
+                                            </div>
+
+
+                                            {/* =================================================
+                                                BASIC SALARY
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Basic Salary
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    className="form-control form-control-lg"
+                                                    name="basicSalary"
+                                                    placeholder="Basic Salary"
+                                                    value={
+                                                        payroll.basicSalary
+                                                    }
+                                                    onChange={
+                                                        handleChange
+                                                    }
+                                                    required
+                                                />
+
+                                            </div>
+
+
+                                            {/* =================================================
+                                                ALLOWANCES
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Allowances
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    className="form-control form-control-lg"
+                                                    name="allowances"
+                                                    placeholder="Allowances"
+                                                    value={
+                                                        payroll.allowances
+                                                    }
+                                                    onChange={
+                                                        handleChange
+                                                    }
+                                                />
+
+                                            </div>
+
+
+                                            {/* =================================================
+                                                DEDUCTIONS
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Deductions
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    className="form-control form-control-lg"
+                                                    name="deductions"
+                                                    placeholder="Deductions"
+                                                    value={
+                                                        payroll.deductions
+                                                    }
+                                                    onChange={
+                                                        handleChange
+                                                    }
+                                                />
+
+                                            </div>
+
+
+                                            {/* =================================================
+                                                NET SALARY
+                                            ================================================= */}
+
+                                            <div className="col-md-6 mb-4">
+
+                                                <label className="form-label fw-bold">
+                                                    Net Salary
+                                                </label>
+
+                                                <input
+                                                    type="number"
+                                                    className="form-control form-control-lg bg-light fw-bold text-success"
+                                                    value={
+                                                        payroll.netSalary
+                                                    }
+                                                    readOnly
+                                                />
+
+                                            </div>
+
+
+                                        </div>
+
+
+                                        <hr />
+
+
+                                        {/* =================================================
+                                            ACTION BUTTONS
+                                        ================================================= */}
+
+                                        <div className="d-flex justify-content-end mt-3">
+
+
+                                            {/* UPDATE */}
+
+                                            <button
+                                                type="submit"
+                                                className="btn btn-warning btn-lg me-3 px-4"
+                                            >
+                                                💾 Update Payroll
+                                            </button>
+
+
+                                            {/* CANCEL */}
+
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-secondary btn-lg px-4"
+                                                onClick={() =>
+                                                    navigate(
+                                                        "/admin/payroll"
+                                                    )
+                                                }
+                                            >
+                                                ❌ Cancel
+                                            </button>
+
+
+                                        </div>
+
+
+                                    </form>
+
+
+                                </div>
+
+
+                            </div>
+
 
                         </div>
 
-                        <div className="card-body p-4">
+                    </div>
 
-                            <form onSubmit={handleSubmit}>
 
-                                <div className="row">
-                                    <div className="col-md-6 mb-4">
+                </div>
 
-    <label className="form-label fw-bold">
-        Month
-    </label>
 
-    <input
-        type="text"
-        className="form-control form-control-lg"
-        name="month"
-        placeholder="Enter Month"
-        value={payroll.month}
-        onChange={handleChange}
-        required
-    />
+            </div>
 
-</div>
+        </>
 
-<div className="col-md-6 mb-4">
-
-    <label className="form-label fw-bold">
-        Year
-    </label>
-
-    <input
-        type="number"
-        className="form-control form-control-lg"
-        name="year"
-        placeholder="Enter Year"
-        value={payroll.year}
-        onChange={handleChange}
-        required
-    />
-
-</div>
-
-<div className="col-md-6 mb-4">
-
-    <label className="form-label fw-bold">
-        Basic Salary
-    </label>
-
-    <input
-        type="number"
-        className="form-control form-control-lg"
-        name="basicSalary"
-        placeholder="Basic Salary"
-        value={payroll.basicSalary}
-        onChange={handleChange}
-        required
-    />
-
-</div>
-
-<div className="col-md-6 mb-4">
-
-    <label className="form-label fw-bold">
-        Allowances
-    </label>
-
-    <input
-        type="number"
-        className="form-control form-control-lg"
-        name="allowances"
-        placeholder="Allowances"
-        value={payroll.allowances}
-        onChange={handleChange}
-    />
-
-</div>
-
-<div className="col-md-6 mb-4">
-
-    <label className="form-label fw-bold">
-        Deductions
-    </label>
-
-    <input
-        type="number"
-        className="form-control form-control-lg"
-        name="deductions"
-        placeholder="Deductions"
-        value={payroll.deductions}
-        onChange={handleChange}
-    />
-
-</div>
-
-<div className="col-md-6 mb-4">
-
-    <label className="form-label fw-bold">
-        Net Salary
-    </label>
-
-    <input
-        type="number"
-        className="form-control form-control-lg bg-light fw-bold text-success"
-        value={payroll.netSalary}
-        readOnly
-    />
-    </div>
-
-</div> {/* row */}
-
-<div className="d-flex justify-content-end mt-3">
-
-    <button
-        type="submit"
-        className="btn btn-warning btn-lg me-3 px-4"
-    >
-        💾 Update Payroll
-    </button>
-
-    <button
-        type="button"
-        className="btn btn-outline-secondary btn-lg px-4"
-        onClick={() => navigate("/admin/payroll")}
-    >
-        ❌ Cancel
-    </button>
-
-</div>
-
-</form>
-
-</div> {/* card-body */}
-
-</div> {/* card */}
-
-</div> {/* col-lg-8 */}
-
-</div> {/* row justify-content-center */}
-
-</div> {/* container-fluid */}
-
-</div> {/* d-flex */}
-
-</>
-
-);
+    );
 
 }
+
 
 export default EditPayroll;

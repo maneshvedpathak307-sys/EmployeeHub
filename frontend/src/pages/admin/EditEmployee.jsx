@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useState
+} from "react";
+
 import {
     useNavigate,
     useParams
@@ -13,11 +18,9 @@ import ImageCropModal from "../../components/ImageCropModal";
 
 function EditEmployee() {
 
-    const { id } =
-        useParams();
+    const { id } = useParams();
 
-    const navigate =
-        useNavigate();
+    const navigate = useNavigate();
 
 
     // =====================================================
@@ -76,25 +79,10 @@ function EditEmployee() {
 
 
     // =====================================================
-    // LOAD DATA
-    // =====================================================
-
-    useEffect(() => {
-
-        loadEmployee();
-
-        loadDepartments();
-
-        loadDesignations();
-
-    }, [id]);
-
-
-    // =====================================================
     // LOAD EMPLOYEE
     // =====================================================
 
-    const loadEmployee = async () => {
+    const loadEmployee = useCallback(async () => {
 
         try {
 
@@ -122,14 +110,14 @@ function EditEmployee() {
 
         }
 
-    };
+    }, [id]);
 
 
     // =====================================================
     // LOAD DEPARTMENTS
     // =====================================================
 
-    const loadDepartments = async () => {
+    const loadDepartments = useCallback(async () => {
 
         try {
 
@@ -138,9 +126,11 @@ function EditEmployee() {
                     "/admin/departments"
                 );
 
+
             setDepartments(
                 res.data
             );
+
 
         } catch (error) {
 
@@ -151,14 +141,14 @@ function EditEmployee() {
 
         }
 
-    };
+    }, []);
 
 
     // =====================================================
     // LOAD DESIGNATIONS
     // =====================================================
 
-    const loadDesignations = async () => {
+    const loadDesignations = useCallback(async () => {
 
         try {
 
@@ -167,9 +157,11 @@ function EditEmployee() {
                     "/admin/designations"
                 );
 
+
             setDesignations(
                 res.data
             );
+
 
         } catch (error) {
 
@@ -180,7 +172,26 @@ function EditEmployee() {
 
         }
 
-    };
+    }, []);
+
+
+    // =====================================================
+    // LOAD ALL DATA WHEN PAGE OPENS
+    // =====================================================
+
+    useEffect(() => {
+
+        loadEmployee();
+
+        loadDepartments();
+
+        loadDesignations();
+
+    }, [
+        loadEmployee,
+        loadDepartments,
+        loadDesignations
+    ]);
 
 
     // =====================================================
@@ -195,6 +206,8 @@ function EditEmployee() {
         } = e.target;
 
 
+        // Department
+
         if (name === "department") {
 
             setEmployee({
@@ -208,7 +221,11 @@ function EditEmployee() {
             });
 
 
-        } else if (name === "designation") {
+        }
+
+        // Designation
+
+        else if (name === "designation") {
 
             setEmployee({
 
@@ -221,7 +238,11 @@ function EditEmployee() {
             });
 
 
-        } else {
+        }
+
+        // Other fields
+
+        else {
 
             setEmployee({
 
@@ -255,7 +276,11 @@ function EditEmployee() {
 
         // Check image
 
-        if (!file.type.startsWith("image/")) {
+        if (
+            !file.type.startsWith(
+                "image/"
+            )
+        ) {
 
             alert(
                 "Please select an image file."
@@ -269,7 +294,9 @@ function EditEmployee() {
         // Create temporary URL
 
         const imageUrl =
-            URL.createObjectURL(file);
+            URL.createObjectURL(
+                file
+            );
 
 
         // Open crop modal
@@ -324,6 +351,49 @@ function EditEmployee() {
 
         setCropImage(
             null
+        );
+
+    };
+
+
+    // =====================================================
+    // UPLOAD PHOTO
+    // =====================================================
+
+    const uploadPhoto = async (
+        employeeId
+    ) => {
+
+        if (!photo) {
+
+            return;
+
+        }
+
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "file",
+            photo
+        );
+
+
+        await API.post(
+
+            `/admin/employees/${employeeId}/upload-photo`,
+
+            formData,
+
+            {
+                headers: {
+                    "Content-Type":
+                        "multipart/form-data"
+                }
+            }
+
         );
 
     };
@@ -392,49 +462,6 @@ function EditEmployee() {
 
 
     // =====================================================
-    // UPLOAD PHOTO
-    // =====================================================
-
-    const uploadPhoto = async (
-        employeeId
-    ) => {
-
-        if (!photo) {
-
-            return;
-
-        }
-
-
-        const formData =
-            new FormData();
-
-
-        formData.append(
-            "file",
-            photo
-        );
-
-
-        await API.post(
-
-            `/admin/employees/${employeeId}/upload-photo`,
-
-            formData,
-
-            {
-                headers: {
-                    "Content-Type":
-                        "multipart/form-data"
-                }
-            }
-
-        );
-
-    };
-
-
-    // =====================================================
     // JSX
     // =====================================================
 
@@ -448,13 +475,23 @@ function EditEmployee() {
             <div className="d-flex">
 
 
+                {/* =================================================
+                    ADMIN SIDEBAR
+                ================================================= */}
+
                 <AdminSidebar />
 
+
+                {/* =================================================
+                    MAIN CONTENT
+                ================================================= */}
 
                 <div className="container-fluid p-4">
 
 
-                    {/* BREADCRUMB */}
+                    {/* =================================================
+                        BREADCRUMB
+                    ================================================= */}
 
                     <nav aria-label="breadcrumb">
 
@@ -477,6 +514,10 @@ function EditEmployee() {
                     </nav>
 
 
+                    {/* =================================================
+                        FORM CARD
+                    ================================================= */}
+
                     <div className="row justify-content-center">
 
                         <div className="col-lg-10">
@@ -485,7 +526,9 @@ function EditEmployee() {
                             <div className="card shadow-lg border-0">
 
 
-                                {/* HEADER */}
+                                {/* =================================================
+                                    HEADER
+                                ================================================= */}
 
                                 <div
                                     className="card-header text-white"
@@ -505,6 +548,10 @@ function EditEmployee() {
 
                                 </div>
 
+
+                                {/* =================================================
+                                    CARD BODY
+                                ================================================= */}
 
                                 <div className="card-body p-4">
 
@@ -919,7 +966,8 @@ function EditEmployee() {
 
 
                                                 <small className="text-muted">
-                                                    Select a photo to adjust and crop it.
+                                                    Select a photo to adjust
+                                                    and crop it.
                                                 </small>
 
 
@@ -973,10 +1021,14 @@ function EditEmployee() {
                                         <hr className="mt-4" />
 
 
-                                        {/* BUTTONS */}
+                                        {/* =================================================
+                                            ACTION BUTTONS
+                                        ================================================= */}
 
                                         <div className="d-flex justify-content-end">
 
+
+                                            {/* CANCEL */}
 
                                             <button
                                                 type="button"
@@ -990,6 +1042,8 @@ function EditEmployee() {
                                                 ❌ Cancel
                                             </button>
 
+
+                                            {/* UPDATE */}
 
                                             <button
                                                 type="submit"
