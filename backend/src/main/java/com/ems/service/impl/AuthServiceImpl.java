@@ -2,10 +2,13 @@ package com.ems.service.impl;
 
 import com.ems.dto.LoginRequest;
 import com.ems.dto.LoginResponse;
+
 import com.ems.entity.Employee;
 import com.ems.entity.User;
+
 import com.ems.repository.EmployeeRepository;
 import com.ems.repository.UserRepository;
+
 import com.ems.security.JwtService;
 import com.ems.service.AuthService;
 
@@ -14,8 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +34,6 @@ public class AuthServiceImpl implements AuthService {
 
     private final PasswordEncoder passwordEncoder;
 
-
     // =====================================================
     // LOGIN
     // =====================================================
@@ -39,33 +41,57 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
 
+        if (request.getUsername() == null ||
+                request.getUsername().trim().isEmpty()) {
+
+            throw new RuntimeException(
+                    "Username or email is required"
+            );
+        }
+
+        if (request.getPassword() == null ||
+                request.getPassword().isEmpty()) {
+
+            throw new RuntimeException(
+                    "Password is required"
+            );
+        }
+
+        String loginId = request.getUsername().trim();
+
+        // Authenticate using username OR email
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
+                        loginId,
                         request.getPassword()
                 )
         );
 
+        // Retrieve the actual user using username OR email
         User user = userRepository
-                .findByUsername(request.getUsername())
+                .findByUsernameIgnoreCaseOrEmailIgnoreCase(
+                        loginId,
+                        loginId
+                )
                 .orElseThrow(
-                        () -> new RuntimeException("User not found")
+                        () -> new RuntimeException(
+                                "User not found"
+                        )
                 );
 
-        String token =
-                jwtService.generateToken(
-                        user.getUsername()
-                );
+        // Generate JWT using actual username
+        String token = jwtService.generateToken(
+                user.getUsername()
+        );
 
-        Employee employee =
-                employeeRepository
-                        .findByUser(user)
-                        .orElse(null);
+        // Retrieve employee information
+        Employee employee = employeeRepository
+                .findByUser(user)
+                .orElse(null);
 
-        Long employeeId =
-                employee != null
-                        ? employee.getId()
-                        : null;
+        Long employeeId = employee != null
+                ? employee.getId()
+                : null;
 
         return new LoginResponse(
                 token,
@@ -74,7 +100,6 @@ public class AuthServiceImpl implements AuthService {
                 user.getUsername()
         );
     }
-
 
     // =====================================================
     // FORGOT PASSWORD
@@ -94,20 +119,15 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
-
-        // Check email
-        if (!user.getEmail().equalsIgnoreCase(email)) {
+        if (user.getEmail() == null ||
+                !user.getEmail().equalsIgnoreCase(email)) {
 
             throw new RuntimeException(
                     "Username and email do not match"
             );
         }
 
-
-        // IMPORTANT:
-        // Employee forgot-password flow
-        // cannot reset ADMIN account.
-
+        // Employee forgot-password flow cannot reset ADMIN.
         if (!user.getRole()
                 .getRoleName()
                 .equals("EMPLOYEE")) {
@@ -117,10 +137,8 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-
         return "Account verified. You can reset your password.";
     }
-
 
     // =====================================================
     // RESET PASSWORD
@@ -142,21 +160,15 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
-
-        // Check email
-
-        if (!user.getEmail().equalsIgnoreCase(email)) {
+        if (user.getEmail() == null ||
+                !user.getEmail().equalsIgnoreCase(email)) {
 
             throw new RuntimeException(
                     "Username and email do not match"
             );
         }
 
-
-        // IMPORTANT:
-        // Prevent resetting ADMIN password
-        // through employee forgot-password.
-
+        // Prevent resetting ADMIN password through employee flow.
         if (!user.getRole()
                 .getRoleName()
                 .equals("EMPLOYEE")) {
@@ -166,9 +178,6 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-
-        // Check new password
-
         if (newPassword == null ||
                 newPassword.trim().isEmpty()) {
 
@@ -177,16 +186,12 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-
         if (newPassword.length() < 6) {
 
             throw new RuntimeException(
                     "Password must contain at least 6 characters"
             );
         }
-
-
-        // Confirm password
 
         if (!newPassword.equals(confirmPassword)) {
 
@@ -195,16 +200,11 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-
-        // Encode password
-
         user.setPassword(
                 passwordEncoder.encode(newPassword)
         );
 
-
         userRepository.save(user);
-
 
         return "Password reset successfully";
     }

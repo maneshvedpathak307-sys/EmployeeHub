@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import Home from "./pages/Home";
+
 // Authentication
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -49,10 +51,19 @@ function App() {
 
                 {/* ================= AUTHENTICATION ================= */}
 
-                <Route
-                    path="/"
-                    element={<Login />}
-                />
+                {/* PUBLIC HOME PAGE */}
+
+<Route
+    path="/"
+    element={<Home />}
+/>
+
+{/* LOGIN PAGE */}
+
+<Route
+    path="/login"
+    element={<Login />}
+/>
 
                 <Route
                     path="/register"

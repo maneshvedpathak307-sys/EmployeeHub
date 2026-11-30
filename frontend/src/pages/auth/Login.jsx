@@ -1,10 +1,33 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import API from "../../services/api";
+import ForgotPassword from "./ForgotPassword";
+
+import {
+    FaBuilding,
+    FaUsers,
+    FaCalendarCheck,
+    FaMoneyBillWave,
+    FaUmbrellaBeach,
+    FaArrowRight,
+    FaShieldAlt,
+    FaHome,
+    FaUser,
+    FaLock,
+    FaEye,
+    FaEyeSlash
+} from "react-icons/fa";
+
+import "./Auth.css";
 
 function Login() {
 
     const navigate = useNavigate();
+
+    const [showForgot, setShowForgot] = useState(false);
+
+    const [showPassword, setShowPassword] = useState(false);
 
     const [login, setLogin] = useState({
         username: "",
@@ -13,13 +36,27 @@ function Login() {
 
     const [loading, setLoading] = useState(false);
 
+
+    // HANDLE INPUT
     const handleChange = (e) => {
+
         setLogin({
             ...login,
             [e.target.name]: e.target.value
         });
+
     };
 
+
+    // TOGGLE PASSWORD VISIBILITY
+    const togglePassword = () => {
+
+        setShowPassword((previous) => !previous);
+
+    };
+
+
+    // LOGIN API
     const handleSubmit = async (e) => {
 
         e.preventDefault();
@@ -37,23 +74,31 @@ function Login() {
             localStorage.setItem("role", res.data.role);
 
             if (res.data.username) {
+
                 localStorage.setItem(
                     "username",
                     res.data.username
                 );
+
             }
 
             if (res.data.employeeId) {
+
                 localStorage.setItem(
                     "employeeId",
                     res.data.employeeId
                 );
+
             }
 
             if (res.data.role === "ADMIN") {
+
                 navigate("/admin/dashboard");
+
             } else {
+
                 navigate("/employee-dashboard");
+
             }
 
         } catch (error) {
@@ -62,9 +107,12 @@ function Login() {
 
             if (error.response) {
 
+                const message = error.response.data;
+
                 alert(
-                    error.response.data ||
-                    "Invalid username or password."
+                    typeof message === "string"
+                        ? message
+                        : message?.message || "Invalid username or password."
                 );
 
             } else {
@@ -78,264 +126,484 @@ function Login() {
             setLoading(false);
 
         }
+
     };
+
+
+    // SHOW FORGOT PASSWORD
+    const openForgotPassword = () => {
+
+        setShowForgot(true);
+
+    };
+
+
+    // RETURN TO LOGIN
+    const backToLogin = () => {
+
+        setShowForgot(false);
+
+    };
+
 
     return (
 
-        <div className="container-fluid min-vh-100 bg-light">
+        <div className="auth-page">
 
-            <div className="row min-vh-100">
+            {/* ================= NAVBAR ================= */}
 
-                {/* =================================================
-                    LEFT BRANDING SECTION
-                ================================================= */}
+            <nav className="navbar navbar-expand-lg auth-navbar">
 
-                <div className="col-lg-6 d-none d-lg-flex bg-primary text-white align-items-center">
+                <div className="container">
 
-                    <div className="container px-5">
+                    <Link to="/" className="navbar-brand auth-brand">
 
-                        <div className="mb-4">
+                        <span className="auth-brand-icon">
+                            <FaBuilding />
+                        </span>
 
-                            <span className="badge bg-white text-primary px-3 py-2 mb-3">
+                        <span>
+                            Employee<span className="brand-highlight">Hub</span>
+
+                            <small>
                                 Employee Management System
-                            </span>
+                            </small>
+                        </span>
 
-                            <h1 className="display-5 fw-bold">
-                                Manage Your Workforce
-                                <br />
-                                With Confidence
-                            </h1>
-
-                            <p className="lead mt-4">
-                                A centralized platform to manage employees,
-                                attendance, leaves, payroll and organizational
-                                information efficiently.
-                            </p>
-
-                        </div>
+                    </Link>
 
 
-                        {/* FEATURES */}
-
-                        <div className="row g-3 mt-4">
-
-                            <div className="col-6">
-
-                                <div className="d-flex align-items-center">
-
-                                    <div className="fs-3 me-3">
-                                        👥
-                                    </div>
-
-                                    <div>
-                                        <h6 className="mb-1 fw-bold">
-                                            Employee Management
-                                        </h6>
-
-                                        <small>
-                                            Manage employee information
-                                        </small>
-                                    </div>
-
-                                </div>
-
-                            </div>
+                    <button
+                        className="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#authNavbar"
+                        aria-controls="authNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation"
+                    >
+                        <span className="navbar-toggler-icon"></span>
+                    </button>
 
 
-                            <div className="col-6">
+                    <div
+                        className="collapse navbar-collapse"
+                        id="authNavbar"
+                    >
 
-                                <div className="d-flex align-items-center">
+                        <ul className="navbar-nav mx-auto">
 
-                                    <div className="fs-3 me-3">
-                                        🕐
-                                    </div>
+                            <li className="nav-item">
+                                <Link to="/" className="nav-link">
+                                    Home
+                                </Link>
+                            </li>
 
-                                    <div>
-                                        <h6 className="mb-1 fw-bold">
-                                            Attendance
-                                        </h6>
+                            <li className="nav-item">
+                                <Link
+                                    to="/#features"
+                                    className="nav-link"
+                                >
+                                    Features
+                                </Link>
+                            </li>
 
-                                        <small>
-                                            Track employee attendance
-                                        </small>
-                                    </div>
+                            <li className="nav-item">
+                                <Link
+                                    to="/#about"
+                                    className="nav-link"
+                                >
+                                    About
+                                </Link>
+                            </li>
 
-                                </div>
-
-                            </div>
-
-
-                            <div className="col-6">
-
-                                <div className="d-flex align-items-center">
-
-                                    <div className="fs-3 me-3">
-                                        📅
-                                    </div>
-
-                                    <div>
-                                        <h6 className="mb-1 fw-bold">
-                                            Leave Management
-                                        </h6>
-
-                                        <small>
-                                            Manage employee leaves
-                                        </small>
-                                    </div>
-
-                                </div>
-
-                            </div>
+                        </ul>
 
 
-                            <div className="col-6">
-
-                                <div className="d-flex align-items-center">
-
-                                    <div className="fs-3 me-3">
-                                        💰
-                                    </div>
-
-                                    <div>
-                                        <h6 className="mb-1 fw-bold">
-                                            Payroll
-                                        </h6>
-
-                                        <small>
-                                            Manage salary information
-                                        </small>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
+                        <Link
+                            to="/login"
+                            className="auth-navbar-login"
+                        >
+                            <FaUser />
+                            Login
+                        </Link>
 
                     </div>
 
                 </div>
 
+            </nav>
 
-                {/* =================================================
-                    LOGIN SECTION
-                ================================================= */}
 
-                <div className="col-lg-6 d-flex align-items-center justify-content-center">
+            {/* ================= MAIN AUTH CONTENT ================= */}
 
-                    <div className="container px-4">
+            <main className="auth-main">
 
-                        <div className="row justify-content-center">
+                <div className="container-fluid auth-container">
 
-                            <div className="col-md-9 col-lg-8 col-xl-7">
+                    <div className="row g-0 auth-layout">
 
-                                <div className="card border-0 shadow-sm">
 
-                                    <div className="card-body p-4 p-md-5">
+                        {/* ================= LEFT BRANDING ================= */}
 
-                                        {/* HEADER */}
+                        <div className="col-lg-6 auth-left">
 
-                                        <div className="text-center mb-4">
+                            <div className="auth-left-content">
 
-                                            <div className="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3 fs-2">
-                                                👤
+                                <div className="auth-left-brand">
+
+                                    <span className="auth-left-brand-icon">
+                                        <FaBuilding />
+                                    </span>
+
+                                    <div>
+                                        <h4>EmployeeHub</h4>
+
+                                        <small>
+                                            Employee Management System
+                                        </small>
+                                    </div>
+
+                                </div>
+
+
+                                <div className="auth-left-description">
+
+                                    <span className="auth-eyebrow">
+                                        <FaShieldAlt />
+                                        SMART WORKFORCE MANAGEMENT
+                                    </span>
+
+
+                                    <h1>
+                                        {showForgot
+                                            ? "Secure Your Account."
+                                            : "Manage Your Workforce With Confidence."
+                                        }
+                                    </h1>
+
+
+                                    <p>
+                                        {showForgot
+                                            ? "Recover access to your employee account through secure account verification and password recovery."
+                                            : "A centralized platform to manage employees, attendance, leaves, payroll and organizational information efficiently."
+                                        }
+                                    </p>
+
+                                </div>
+
+
+                                {/* FEATURES */}
+
+                                <div className="auth-feature-grid">
+
+                                    {showForgot ? (
+
+                                        <>
+
+                                            <div className="auth-feature">
+
+                                                <FaShieldAlt />
+
+                                                <div>
+                                                    <h6>Secure Verification</h6>
+
+                                                    <small>
+                                                        Verify your registered account.
+                                                    </small>
+                                                </div>
+
                                             </div>
 
-                                            <h2 className="fw-bold mb-2">
-                                                Welcome Back
-                                            </h2>
 
-                                            <p className="text-muted mb-0">
-                                                Sign in to your Employee Management account
+                                            <div className="auth-feature">
+
+                                                <FaLock />
+
+                                                <div>
+                                                    <h6>Protected Access</h6>
+
+                                                    <small>
+                                                        Protect your account securely.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div className="auth-feature">
+
+                                                <FaUser />
+
+                                                <div>
+                                                    <h6>Account Recovery</h6>
+
+                                                    <small>
+                                                        Recover your account access.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div className="auth-feature">
+
+                                                <FaShieldAlt />
+
+                                                <div>
+                                                    <h6>Password Security</h6>
+
+                                                    <small>
+                                                        Create a new password safely.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+                                        </>
+
+                                    ) : (
+
+                                        <>
+
+                                            <div className="auth-feature">
+
+                                                <FaUsers />
+
+                                                <div>
+                                                    <h6>Employee Management</h6>
+
+                                                    <small>
+                                                        Manage employee information.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div className="auth-feature">
+
+                                                <FaCalendarCheck />
+
+                                                <div>
+                                                    <h6>Attendance</h6>
+
+                                                    <small>
+                                                        Track employee attendance.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div className="auth-feature">
+
+                                                <FaUmbrellaBeach />
+
+                                                <div>
+                                                    <h6>Leave Management</h6>
+
+                                                    <small>
+                                                        Manage employee leaves.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+
+                                            <div className="auth-feature">
+
+                                                <FaMoneyBillWave />
+
+                                                <div>
+                                                    <h6>Payroll</h6>
+
+                                                    <small>
+                                                        Manage salary information.
+                                                    </small>
+                                                </div>
+
+                                            </div>
+
+                                        </>
+
+                                    )}
+
+                                </div>
+
+
+                                <div className="auth-left-footer">
+
+                                    <FaShieldAlt />
+
+                                    Your information is protected with secure authentication.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        {/* ================= RIGHT FORM ================= */}
+
+                        <div className="col-lg-6 auth-right">
+
+                            <div className="auth-form-wrapper">
+
+                                {showForgot ? (
+
+                                    <ForgotPassword
+                                        onBack={backToLogin}
+                                    />
+
+                                ) : (
+
+                                    <div className="auth-form-content">
+
+                                        {/* LOGIN HEADER */}
+
+                                        <div className="auth-form-heading">
+
+                                            <div className="auth-form-icon">
+                                                <FaUser />
+                                            </div>
+
+                                            <span className="auth-form-label">
+                                                YOUR ACCOUNT
+                                            </span>
+
+                                            <h2>Welcome Back!</h2>
+
+                                            <p>
+                                                Enter your details to sign in
+                                                to your account.
                                             </p>
 
                                         </div>
 
 
-                                        {/* FORM */}
+                                        {/* LOGIN FORM */}
 
                                         <form onSubmit={handleSubmit}>
 
                                             {/* USERNAME */}
 
-                                            <div className="mb-3">
+                                            <div className="auth-input-group">
 
-                                                <label className="form-label fw-semibold">
+                                                <label>
                                                     Username
                                                 </label>
 
-                                                <input
-                                                    type="text"
-                                                    className="form-control form-control-lg"
-                                                    placeholder="Enter your username"
-                                                    name="username"
-                                                    value={login.username}
-                                                    onChange={handleChange}
-                                                    autoComplete="username"
-                                                    required
-                                                />
+                                                <div className="auth-input-wrapper">
+
+                                                    <FaUser />
+
+                                                    <input
+                                                        type="text"
+                                                        name="username"
+                                                        placeholder="Enter your username"
+                                                        value={login.username}
+                                                        onChange={handleChange}
+                                                        autoComplete="username"
+                                                        required
+                                                    />
+
+                                                </div>
 
                                             </div>
 
 
                                             {/* PASSWORD */}
 
-                                            <div className="mb-2">
+                                            <div className="auth-input-group">
 
-                                                <label className="form-label fw-semibold">
-                                                    Password
-                                                </label>
+                                                <div className="auth-label-row">
 
-                                                <input
-                                                    type="password"
-                                                    className="form-control form-control-lg"
-                                                    placeholder="Enter your password"
-                                                    name="password"
-                                                    value={login.password}
-                                                    onChange={handleChange}
-                                                    autoComplete="current-password"
-                                                    required
-                                                />
+                                                    <label>
+                                                        Password
+                                                    </label>
+
+                                                    <button
+                                                        type="button"
+                                                        className="auth-forgot-link"
+                                                        onClick={openForgotPassword}
+                                                    >
+                                                        Forgot Password?
+                                                    </button>
+
+                                                </div>
+
+
+                                                <div className="auth-input-wrapper auth-password-wrapper">
+
+                                                    <FaLock className="auth-password-lock" />
+
+                                                    <input
+                                                        className="auth-password-input"
+                                                        type={
+                                                            showPassword
+                                                                ? "text"
+                                                                : "password"
+                                                        }
+                                                        name="password"
+                                                        placeholder="Enter your password"
+                                                        value={login.password}
+                                                        onChange={handleChange}
+                                                        autoComplete="current-password"
+                                                        required
+                                                    />
+
+                                                    <button
+                                                        type="button"
+                                                        className="auth-password-toggle"
+                                                        onClick={togglePassword}
+                                                        aria-label={
+                                                            showPassword
+                                                                ? "Hide password"
+                                                                : "Show password"
+                                                        }
+                                                        aria-pressed={showPassword}
+                                                        title={
+                                                            showPassword
+                                                                ? "Hide password"
+                                                                : "Show password"
+                                                        }
+                                                    >
+
+                                                        {showPassword
+                                                            ? <FaEyeSlash />
+                                                            : <FaEye />
+                                                        }
+
+                                                    </button>
+
+                                                </div>
 
                                             </div>
 
 
-                                            {/* FORGOT PASSWORD */}
-
-                                            <div className="text-end mb-4">
-
-                                                <Link
-                                                    to="/forgot-password"
-                                                    className="text-decoration-none fw-semibold"
-                                                >
-                                                    Forgot Password?
-                                                </Link>
-
-                                            </div>
-
-
-                                            {/* LOGIN */}
+                                            {/* SIGN IN BUTTON */}
 
                                             <button
                                                 type="submit"
-                                                className="btn btn-primary btn-lg w-100"
+                                                className="auth-submit-btn"
                                                 disabled={loading}
                                             >
 
                                                 {loading ? (
 
                                                     <>
-                                                        <span
-                                                            className="spinner-border spinner-border-sm me-2"
-                                                            role="status"
-                                                        ></span>
-
+                                                        <span className="spinner-border spinner-border-sm"></span>
                                                         Signing In...
                                                     </>
 
                                                 ) : (
 
-                                                    "Sign In"
+                                                    <>
+                                                        Sign In
+                                                        <FaArrowRight />
+                                                    </>
 
                                                 )}
 
@@ -344,19 +612,31 @@ function Login() {
                                         </form>
 
 
-                                        {/* FOOTER */}
+                                        {/* BACK HOME */}
 
-                                        <div className="text-center mt-4">
+                                        <div className="auth-back-home">
 
-                                            <small className="text-muted">
-                                                Secure Employee Management System
-                                            </small>
+                                            <Link to="/">
+                                                <FaHome />
+                                                Back to Home
+                                            </Link>
+
+                                        </div>
+
+
+                                        {/* SECURITY NOTE */}
+
+                                        <div className="auth-security-note">
+
+                                            <FaShieldAlt />
+
+                                            Your account is protected by secure authentication.
 
                                         </div>
 
                                     </div>
 
-                                </div>
+                                )}
 
                             </div>
 
@@ -366,11 +646,22 @@ function Login() {
 
                 </div>
 
-            </div>
+            </main>
+
+
+            {/* ================= FOOTER ================= */}
+
+            <footer className="auth-footer">
+
+                Project Developed by{" "}
+                <strong>Manesh Vedpathak</strong>
+
+            </footer>
 
         </div>
 
     );
+
 }
 
 export default Login;

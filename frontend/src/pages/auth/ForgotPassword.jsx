@@ -1,10 +1,18 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+
 import API from "../../services/api";
 
-function ForgotPassword() {
+import {
+    FaLock,
+    FaShieldAlt,
+    FaCheckCircle,
+    FaArrowRight,
+    FaArrowLeft,
+    FaUser,
+    FaEnvelope
+} from "react-icons/fa";
 
-    const navigate = useNavigate();
+function ForgotPassword({ onBack }) {
 
     const [step, setStep] = useState(1);
 
@@ -17,10 +25,8 @@ function ForgotPassword() {
 
     const [loading, setLoading] = useState(false);
 
-    // =====================================================
-    // HANDLE INPUT
-    // =====================================================
 
+    // HANDLE INPUT
     const handleChange = (e) => {
 
         setForm({
@@ -31,10 +37,7 @@ function ForgotPassword() {
     };
 
 
-    // =====================================================
     // STEP 1 - VERIFY ACCOUNT
-    // =====================================================
-
     const handleVerify = async (e) => {
 
         e.preventDefault();
@@ -61,9 +64,12 @@ function ForgotPassword() {
                 }
             );
 
+            const message = response.data;
+
             alert(
-                response.data ||
-                "Account verified. You can reset your password."
+                typeof message === "string"
+                    ? message
+                    : message?.message || "Account verified successfully."
             );
 
             setStep(2);
@@ -72,9 +78,12 @@ function ForgotPassword() {
 
             console.error(error);
 
+            const message = error.response?.data;
+
             alert(
-                error.response?.data ||
-                "Username and email could not be verified."
+                typeof message === "string"
+                    ? message
+                    : message?.message || "Username and email could not be verified."
             );
 
         } finally {
@@ -86,33 +95,25 @@ function ForgotPassword() {
     };
 
 
-    // =====================================================
     // STEP 2 - RESET PASSWORD
-    // =====================================================
-
     const handleResetPassword = async (e) => {
 
         e.preventDefault();
 
         if (form.newPassword.length < 6) {
 
-            alert(
-                "Password must contain at least 6 characters."
-            );
+            alert("Password must contain at least 6 characters.");
 
             return;
+
         }
 
-        if (
-            form.newPassword !==
-            form.confirmPassword
-        ) {
+        if (form.newPassword !== form.confirmPassword) {
 
-            alert(
-                "New Password and Confirm Password do not match."
-            );
+            alert("New Password and Confirm Password do not match.");
 
             return;
+
         }
 
         setLoading(true);
@@ -129,20 +130,27 @@ function ForgotPassword() {
                 }
             );
 
+            const message = response.data;
+
             alert(
-                response.data ||
-                "Password reset successfully."
+                typeof message === "string"
+                    ? message
+                    : message?.message || "Password reset successfully."
             );
 
-            navigate("/");
+            // Return to Login without changing the page.
+            onBack();
 
         } catch (error) {
 
             console.error(error);
 
+            const message = error.response?.data;
+
             alert(
-                error.response?.data ||
-                "Unable to reset password."
+                typeof message === "string"
+                    ? message
+                    : message?.message || "Unable to reset password."
             );
 
         } finally {
@@ -154,10 +162,7 @@ function ForgotPassword() {
     };
 
 
-    // =====================================================
     // CHANGE ACCOUNT
-    // =====================================================
-
     const changeAccount = () => {
 
         setForm({
@@ -174,427 +179,289 @@ function ForgotPassword() {
 
     return (
 
-        <div className="container-fluid min-vh-100 bg-light">
+        <div className="auth-form-content forgot-form-content">
 
-            <div className="row min-vh-100">
+            {/* HEADER */}
 
-                {/* =================================================
-                    LEFT INFORMATION SECTION
-                ================================================= */}
+            <div className="auth-form-heading">
 
-                <div className="col-lg-6 d-none d-lg-flex bg-primary text-white align-items-center">
+                <div className="auth-form-icon">
+                    <FaLock />
+                </div>
 
-                    <div className="container px-5">
+                <span className="auth-form-label">
+                    ACCOUNT RECOVERY
+                </span>
 
-                        <span className="badge bg-white text-primary px-3 py-2 mb-3">
-                            Account Security
-                        </span>
+                <h2>Forgot Password?</h2>
 
-                        <h1 className="display-5 fw-bold">
-                            Secure Your Account
-                        </h1>
+                <p>
+                    {step === 1
+                        ? "Enter your account details to continue."
+                        : "Create a new password for your account."
+                    }
+                </p>
 
-                        <p className="lead mt-4">
-                            Forgot your password? Verify your account
-                            information and securely create a new password.
-                        </p>
-
-
-                        {/* SECURITY FEATURES */}
-
-                        <div className="mt-5">
-
-                            <div className="d-flex mb-4">
-
-                                <div className="fs-3 me-3">
-                                    🔐
-                                </div>
-
-                                <div>
-
-                                    <h5 className="fw-bold">
-                                        Secure Verification
-                                    </h5>
-
-                                    <p className="mb-0">
-                                        Verify your registered account
-                                        before resetting your password.
-                                    </p>
-
-                                </div>
-
-                            </div>
+            </div>
 
 
-                            <div className="d-flex mb-4">
+            {/* STEP INDICATOR */}
 
-                                <div className="fs-3 me-3">
-                                    🛡️
-                                </div>
+            <div className="forgot-stepper">
 
-                                <div>
+                <div className="forgot-step">
 
-                                    <h5 className="fw-bold">
-                                        Protected Access
-                                    </h5>
+                    <span className={step === 1 ? "step-active" : "step-completed"}>
+                        {step === 1 ? "1" : <FaCheckCircle />}
+                    </span>
 
-                                    <p className="mb-0">
-                                        Your account is protected with
-                                        secure authentication.
-                                    </p>
+                    <small>Verify</small>
 
-                                </div>
-
-                            </div>
+                </div>
 
 
-                            <div className="d-flex">
+                <div className={`forgot-step-line ${step === 2 ? "line-completed" : ""}`}></div>
 
-                                <div className="fs-3 me-3">
-                                    ✅
-                                </div>
 
-                                <div>
+                <div className="forgot-step">
 
-                                    <h5 className="fw-bold">
-                                        Easy Password Recovery
-                                    </h5>
+                    <span className={step === 2 ? "step-active" : "step-inactive"}>
+                        2
+                    </span>
 
-                                    <p className="mb-0">
-                                        Reset your password in a few
-                                        simple steps.
-                                    </p>
+                    <small>Reset</small>
 
-                                </div>
+                </div>
 
-                            </div>
+            </div>
+
+
+            {/* STEP 1 */}
+
+            {step === 1 && (
+
+                <form onSubmit={handleVerify}>
+
+                    <div className="auth-input-group">
+
+                        <label>Username</label>
+
+                        <div className="auth-input-wrapper">
+
+                            <FaUser />
+
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="Enter your username"
+                                value={form.username}
+                                onChange={handleChange}
+                                autoComplete="username"
+                                required
+                            />
 
                         </div>
 
                     </div>
 
-                </div>
 
+                    <div className="auth-input-group">
 
-                {/* =================================================
-                    FORGOT PASSWORD SECTION
-                ================================================= */}
+                        <label>Registered Email</label>
 
-                <div className="col-lg-6 d-flex align-items-center justify-content-center">
+                        <div className="auth-input-wrapper">
 
-                    <div className="container px-4">
+                            <FaEnvelope />
 
-                        <div className="row justify-content-center">
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="Enter your registered email"
+                                value={form.email}
+                                onChange={handleChange}
+                                autoComplete="email"
+                                required
+                            />
 
-                            <div className="col-md-9 col-lg-8 col-xl-7">
+                        </div>
 
-                                <div className="card border-0 shadow-sm">
+                        <small className="auth-input-help">
+                            Use the email associated with your account.
+                        </small>
 
-                                    <div className="card-body p-4 p-md-5">
+                    </div>
 
 
-                                        {/* HEADER */}
+                    <button
+                        type="submit"
+                        className="auth-submit-btn"
+                        disabled={loading}
+                    >
 
-                                        <div className="text-center mb-4">
+                        {loading ? (
 
-                                            <div className="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3 fs-2">
-                                                🔐
-                                            </div>
+                            <>
+                                <span className="spinner-border spinner-border-sm"></span>
+                                Verifying...
+                            </>
 
-                                            <h2 className="fw-bold">
-                                                Forgot Password?
-                                            </h2>
+                        ) : (
 
-                                            <p className="text-muted">
-                                                {step === 1
-                                                    ? "Verify your account to continue"
-                                                    : "Create a new password for your account"
-                                                }
-                                            </p>
+                            <>
+                                Verify Account
+                                <FaArrowRight />
+                            </>
 
-                                        </div>
+                        )}
 
+                    </button>
 
-                                        {/* =================================================
-                                            STEP INDICATOR
-                                        ================================================= */}
+                </form>
 
-                                        <div className="d-flex align-items-center mb-4">
+            )}
 
-                                            <div className="text-center">
 
-                                                <span
-                                                    className={
-                                                        step === 1
-                                                            ? "badge bg-primary rounded-circle p-2"
-                                                            : "badge bg-success rounded-circle p-2"
-                                                    }
-                                                >
-                                                    1
-                                                </span>
+            {/* STEP 2 */}
 
-                                                <div className="small mt-1">
-                                                    Verify
-                                                </div>
+            {step === 2 && (
 
-                                            </div>
+                <form onSubmit={handleResetPassword}>
 
+                    <div className="verified-account">
 
-                                            <div className="flex-grow-1 mx-2">
+                        <FaCheckCircle />
 
-                                                <hr className="my-0" />
+                        <div>
 
-                                            </div>
+                            <strong>Account Verified</strong>
 
+                            <small>{form.username}</small>
 
-                                            <div className="text-center">
-
-                                                <span
-                                                    className={
-                                                        step === 2
-                                                            ? "badge bg-primary rounded-circle p-2"
-                                                            : "badge bg-secondary rounded-circle p-2"
-                                                    }
-                                                >
-                                                    2
-                                                </span>
-
-                                                <div className="small mt-1">
-                                                    Reset
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-
-                                        {/* =================================================
-                                            STEP 1
-                                        ================================================= */}
-
-                                        {step === 1 && (
-
-                                            <form onSubmit={handleVerify}>
-
-                                                <div className="mb-3">
-
-                                                    <label className="form-label fw-semibold">
-                                                        Username
-                                                    </label>
-
-                                                    <input
-                                                        type="text"
-                                                        className="form-control form-control-lg"
-                                                        name="username"
-                                                        placeholder="Enter your username"
-                                                        value={form.username}
-                                                        onChange={handleChange}
-                                                        autoComplete="username"
-                                                        required
-                                                    />
-
-                                                </div>
-
-
-                                                <div className="mb-4">
-
-                                                    <label className="form-label fw-semibold">
-                                                        Registered Email
-                                                    </label>
-
-                                                    <input
-                                                        type="email"
-                                                        className="form-control form-control-lg"
-                                                        name="email"
-                                                        placeholder="Enter your registered email"
-                                                        value={form.email}
-                                                        onChange={handleChange}
-                                                        autoComplete="email"
-                                                        required
-                                                    />
-
-                                                    <div className="form-text">
-                                                        Use the email associated with your account.
-                                                    </div>
-
-                                                </div>
-
-
-                                                <button
-                                                    type="submit"
-                                                    className="btn btn-primary btn-lg w-100"
-                                                    disabled={loading}
-                                                >
-
-                                                    {loading ? (
-
-                                                        <>
-                                                            <span
-                                                                className="spinner-border spinner-border-sm me-2"
-                                                            ></span>
-
-                                                            Verifying...
-                                                        </>
-
-                                                    ) : (
-
-                                                        "Verify Account"
-
-                                                    )}
-
-                                                </button>
-
-
-                                                <div className="text-center mt-4">
-
-                                                    <Link
-                                                        to="/"
-                                                        className="text-decoration-none fw-semibold"
-                                                    >
-                                                        ← Back to Login
-                                                    </Link>
-
-                                                </div>
-
-                                            </form>
-
-                                        )}
-
-
-                                        {/* =================================================
-                                            STEP 2
-                                        ================================================= */}
-
-                                        {step === 2 && (
-
-                                            <form onSubmit={handleResetPassword}>
-
-
-                                                <div className="alert alert-success">
-
-                                                    <div className="fw-bold mb-2">
-                                                        ✓ Account Verified
-                                                    </div>
-
-                                                    <div className="small">
-                                                        Username:{" "}
-                                                        <strong>
-                                                            {form.username}
-                                                        </strong>
-                                                    </div>
-
-                                                    <div className="small">
-                                                        Email:{" "}
-                                                        <strong>
-                                                            {form.email}
-                                                        </strong>
-                                                    </div>
-
-                                                </div>
-
-
-                                                <div className="mb-3">
-
-                                                    <label className="form-label fw-semibold">
-                                                        New Password
-                                                    </label>
-
-                                                    <input
-                                                        type="password"
-                                                        className="form-control form-control-lg"
-                                                        name="newPassword"
-                                                        placeholder="Enter new password"
-                                                        value={form.newPassword}
-                                                        onChange={handleChange}
-                                                        autoComplete="new-password"
-                                                        required
-                                                    />
-
-                                                    <div className="form-text">
-                                                        Password must contain at least 6 characters.
-                                                    </div>
-
-                                                </div>
-
-
-                                                <div className="mb-4">
-
-                                                    <label className="form-label fw-semibold">
-                                                        Confirm Password
-                                                    </label>
-
-                                                    <input
-                                                        type="password"
-                                                        className="form-control form-control-lg"
-                                                        name="confirmPassword"
-                                                        placeholder="Confirm new password"
-                                                        value={form.confirmPassword}
-                                                        onChange={handleChange}
-                                                        autoComplete="new-password"
-                                                        required
-                                                    />
-
-                                                </div>
-
-
-                                                <button
-                                                    type="submit"
-                                                    className="btn btn-success btn-lg w-100"
-                                                    disabled={loading}
-                                                >
-
-                                                    {loading ? (
-
-                                                        <>
-                                                            <span
-                                                                className="spinner-border spinner-border-sm me-2"
-                                                            ></span>
-
-                                                            Resetting Password...
-                                                        </>
-
-                                                    ) : (
-
-                                                        "Reset Password"
-
-                                                    )}
-
-                                                </button>
-
-
-                                                <div className="text-center mt-3">
-
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-link text-decoration-none"
-                                                        onClick={changeAccount}
-                                                    >
-                                                        ← Change Username / Email
-                                                    </button>
-
-                                                </div>
-
-                                            </form>
-
-                                        )}
-
-                                    </div>
-
-                                </div>
-
-                            </div>
+                            <small>{form.email}</small>
 
                         </div>
 
                     </div>
 
-                </div>
+
+                    <div className="auth-input-group">
+
+                        <label>New Password</label>
+
+                        <div className="auth-input-wrapper">
+
+                            <FaLock />
+
+                            <input
+                                type="password"
+                                name="newPassword"
+                                placeholder="Enter new password"
+                                value={form.newPassword}
+                                onChange={handleChange}
+                                autoComplete="new-password"
+                                required
+                                minLength={6}
+                            />
+
+                        </div>
+
+                        <small className="auth-input-help">
+                            Minimum 6 characters.
+                        </small>
+
+                    </div>
+
+
+                    <div className="auth-input-group">
+
+                        <label>Confirm Password</label>
+
+                        <div className="auth-input-wrapper">
+
+                            <FaLock />
+
+                            <input
+                                type="password"
+                                name="confirmPassword"
+                                placeholder="Confirm new password"
+                                value={form.confirmPassword}
+                                onChange={handleChange}
+                                autoComplete="new-password"
+                                required
+                            />
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        className="auth-submit-btn"
+                        disabled={loading}
+                    >
+
+                        {loading ? (
+
+                            <>
+                                <span className="spinner-border spinner-border-sm"></span>
+                                Resetting Password...
+                            </>
+
+                        ) : (
+
+                            <>
+                                Reset Password
+                                <FaArrowRight />
+                            </>
+
+                        )}
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        className="auth-secondary-link"
+                        onClick={changeAccount}
+                    >
+                        Change Username / Email
+                    </button>
+
+                </form>
+
+            )}
+
+
+            {/* BACK TO LOGIN */}
+
+            <div className="auth-back-home">
+
+                <button
+                    type="button"
+                    onClick={onBack}
+                >
+                    <FaArrowLeft />
+                    Back to Login
+                </button>
+
+            </div>
+
+
+            {/* SECURITY NOTE */}
+
+            <div className="auth-security-note">
+
+                <FaShieldAlt />
+
+                Your account is protected by secure authentication.
 
             </div>
 
         </div>
 
     );
+
 }
 
 export default ForgotPassword;
