@@ -1,8 +1,14 @@
-# 👨‍💼 Employee Management System
+# 👨‍💼 EmployeeHub - Employee Management System
 
 A modern full-stack **Employee Management System** that helps organizations manage employees, departments, designations, attendance, leave requests, payroll, notifications, reports, and analytics through a centralized web application.
 
 The system provides separate modules for **Admin** and **Employee** users with secure JWT-based authentication and role-based access.
+
+---
+
+## 🌐 Live Project
+
+[EmployeeHub](https://mv-employee.vercel.app)
 
 ---
 
