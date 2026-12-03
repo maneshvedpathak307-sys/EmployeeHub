@@ -785,118 +785,141 @@ http://localhost:3000
 
 # 📸 Project Screenshots
 
-## 1. Login Page
+## 1. Home Page
 
-![Login Page](./screenshots/01-Login.jpeg)
-
----
-
-## 2. Forgot Password
-
-![Forgot Password](./screenshots/02-Forgot_Password.jpeg)
+![Home Page](./screenshots/01-Home_Page.jpeg)
 
 ---
 
-## 3. Admin Dashboard
+## 2. Login Page
 
-![Admin Dashboard](./screenshots/03-admin_dashboard.jpeg)
-
----
-
-## 4. Admin Employee Management
-
-![Admin Employees](./screenshots/04-admin_employees.jpeg)
+![Login Page](./screenshots/02-Login_Page.jpeg)
 
 ---
 
-## 5. Admin Department Management
+## 3. Forgot Password
 
-![Admin Departments](./screenshots/05-admin_departments.jpeg)
-
----
-
-## 6. Admin Designation Management
-
-![Admin Designations](./screenshots/06-admin_designations.jpeg)
+![Forgot Password](./screenshots/03-Forgot_Password.jpeg)
 
 ---
 
-## 7. Admin Attendance
+## 4. Admin Dashboard
 
-![Admin Attendance](./screenshots/07-admin_attendance.jpeg)
-
----
-
-## 8. Admin Leave Requests
-
-![Admin Leave Requests](./screenshots/08-admin_leavelist.jpeg)
+![Admin Dashboard](./screenshots/04-Admin_Dashboard.jpeg)
 
 ---
 
-## 9. Admin Payroll
+## 5. Admin Employee Management
 
-![Admin Payroll](./screenshots/09-admin_payroll.jpeg)
-
----
-
-## 10. Admin Notifications
-
-![Admin Notifications](./screenshots/10-admin_notifications.jpeg)
+![Admin Employees](./screenshots/05-Admin_Employees.jpeg)
 
 ---
 
-## 11. Admin Reports
+## 6. Admin Department Management
 
-![Admin Reports](./screenshots/11-admin_reports.jpeg)
-
----
-
-## 12. Admin Analytics
-
-![Admin Analytics](./screenshots/12-admin_analytics.jpeg)
+![Admin Departments](./screenshots/06-Admin_Departments.jpeg)
 
 ---
 
-## 13. Employee Dashboard
+## 7. Admin Designation Management
 
-![Employee Dashboard](./screenshots/13-employee_dashboard.jpeg)
-
----
-
-## 14. Employee Profile
-
-![Employee Profile](./screenshots/14-employee_profile.jpeg)
+![Admin Designations](./screenshots/07-Admin_Designations.jpeg)
 
 ---
 
-## 15. Employee Attendance
+## 8. Admin Attendance
 
-![Employee Attendance](./screenshots/15-employee_attendance.jpeg)
-
----
-
-## 16. Employee Apply Leave
-
-![Employee Apply Leave](./screenshots/16-employee_applyleave.jpeg)
+![Admin Attendance](./screenshots/08-Admin_Attendance.jpeg)
 
 ---
 
-## 17. Employee My Leaves
+## 9. Admin Leave Requests
 
-![Employee My Leaves](./screenshots/17-employee-myleave.jpeg)
-
----
-
-## 18. Employee Payroll
-
-![Employee Payroll](./screenshots/18-employee-payroll.jpeg)
+![Admin Leave Requests](./screenshots/09-Admin_Leave-Request.jpeg)
 
 ---
 
-## 19. Employee Notifications
+## 10. Admin Payroll
 
-![Employee Notifications](./screenshots/19-employee_notifications.jpeg)
+![Admin Payroll](./screenshots/10-Admin_Payroll.jpeg)
 
+---
+
+## 11. Admin Salary Slip
+
+![Admin Salary Slip](./screenshots/11-Admin_Salary-Slip.jpeg)
+
+---
+
+## 12. Admin Notifications
+
+![Admin Notifications](./screenshots/12-Admin_Notifications.jpeg)
+
+---
+
+## 13. Admin Reports
+
+![Admin Reports](./screenshots/13-Admin_Reports.jpeg)
+
+---
+
+## 14. Report PDF
+
+![Report PDF](./screenshots/14-Report_Pdf.jpeg)
+
+---
+
+## 15. Admin Analytics
+
+![Admin Analytics](./screenshots/15-Admin_Analytics.jpeg)
+
+---
+
+## 16. Employee Dashboard
+
+![Employee Dashboard](./screenshots/16-Employee_Dashboard.jpeg)
+
+---
+
+## 17. Employee Profile
+
+![Employee Profile](./screenshots/17-Employee_Profile.jpeg)
+
+---
+
+## 18. Employee Attendance
+
+![Employee Attendance](./screenshots/18-Employee_Attendance.jpeg)
+
+---
+
+## 19. Employee Apply Leave
+
+![Employee Apply Leave](./screenshots/19-Employee_Apply-Leave.jpeg)
+
+---
+
+## 20. Employee My Leaves
+
+![Employee My Leaves](./screenshots/20-Employee_Leave.jpeg)
+
+---
+
+## 21. Employee Payroll
+
+![Employee Payroll](./screenshots/21-Employee_Payroll.jpeg)
+
+---
+
+## 22. Employee Salary Slip
+
+![Employee Salary Slip](./screenshots/22-Salary_Slip.jpeg)
+
+---
+
+## 23. Employee Notifications
+
+![Employee Notifications](./screenshots/23-Employee_Notifications.jpeg)
 ---
 
 # 🎯 Future Enhancements
